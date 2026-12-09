@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "shelfStacker",
-    "slug": "shelfStacker",
+    "name": "wattalytics",
+    "slug": "wattalytics",
     "version": "1.0.0",
     "web": {
       "favicon": "./assets/favicon.png"

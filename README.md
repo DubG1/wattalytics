@@ -1,11 +1,11 @@
-# shelfStacker quick start
+# wattalytics quick start
 
 1. Install [Node.js LTS](https://nodejs.org/) and [Git](https://git-scm.com/).
 2. Clone the project and install its dependencies:
 
    ```sh
-   git clone https://github.com/dubg1/shelfStacker.git
-   cd shelfStacker
+   git clone https://github.com/dubg1/wattalytics.git
+   cd wattalytics
    npm ci
    ```
 

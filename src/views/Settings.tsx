@@ -9,12 +9,12 @@ export default function Settings() {
 
   return (
     <SafeAreaView className="mt-5 flex-1 items-center">
-      <Text className="ml-4 text-3xl font-bold text-blue-300">Einstellungen</Text>
-      <Text className="mt-6 text-white">{session?.user.email}</Text>
+      <Text className="ml-4 text-3xl font-bold text-ink">Einstellungen</Text>
+      <Text className="mt-6 text-muted">{session?.user.email}</Text>
       <Pressable
-        className="mt-4 rounded-xl bg-blue-500 px-6 py-3"
+        className="mt-4 rounded-xl bg-primary px-6 py-3"
         onPress={() => supabase.auth.signOut()}>
-        <Text className="font-bold text-white">Abmelden</Text>
+        <Text className="font-bold text-surface">Abmelden</Text>
       </Pressable>
     </SafeAreaView>
   );

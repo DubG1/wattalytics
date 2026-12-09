@@ -1,10 +1,10 @@
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import {
   createNativeBottomTabNavigator,
   type NativeBottomTabIcon,
 } from '@react-navigation/bottom-tabs/unstable';
 import { StatusBar } from 'expo-status-bar';
-import { Appearance, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import Today from '@/views/Today';
@@ -14,12 +14,9 @@ import Savings from '@/views/Savings';
 import Settings from '@/views/Settings';
 import Login from '@/views/Login';
 import { useSession } from '@/hooks/useSession';
+import { colors, navTheme } from '@/lib/theme';
 
 import './global.css';
-
-if (Platform.OS !== 'web') {
-  Appearance.setColorScheme('dark');
-}
 
 const Tab = createNativeBottomTabNavigator();
 
@@ -35,13 +32,14 @@ const sfSymbol =
 export default function App() {
   const { session, loading } = useSession();
 
-  if (loading) return <View className="flex-1 bg-black" />;
+  if (loading) return <View className="flex-1 bg-background" />;
 
   return (
     <SafeAreaProvider>
       {session ? (
-        <NavigationContainer theme={DarkTheme}>
-          <Tab.Navigator screenOptions={{ headerShown: false }}>
+        <NavigationContainer theme={navTheme}>
+          <Tab.Navigator
+            screenOptions={{ headerShown: false, tabBarInactiveTintColor: colors.textSecondary }}>
             <Tab.Screen
               name="Heute"
               component={Today}
@@ -72,7 +70,7 @@ export default function App() {
       ) : (
         <Login />
       )}
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }

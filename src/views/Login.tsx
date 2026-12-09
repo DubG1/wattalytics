@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/lib/supabase';
+import { colors } from '@/lib/theme';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -23,12 +24,12 @@ export default function Login() {
   };
 
   return (
-    <SafeAreaView className="flex-1 justify-center bg-black px-6">
-      <Text className="mb-8 text-center text-3xl font-bold text-blue-300">Wattalytics</Text>
+    <SafeAreaView className="flex-1 justify-center bg-background px-6">
+      <Text className="mb-8 text-center text-3xl font-bold text-ink">Wattalytics</Text>
       <TextInput
-        className="mb-3 rounded-xl bg-neutral-800 px-4 py-3 text-white"
+        className="mb-3 rounded-xl bg-surface px-4 py-3 text-ink"
         placeholder="E-Mail"
-        placeholderTextColor="#888"
+        placeholderTextColor={colors.textSecondary}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
@@ -36,9 +37,9 @@ export default function Login() {
         onChangeText={setEmail}
       />
       <TextInput
-        className="mb-4 rounded-xl bg-neutral-800 px-4 py-3 text-white"
+        className="mb-4 rounded-xl bg-surface px-4 py-3 text-ink"
         placeholder="Passwort"
-        placeholderTextColor="#888"
+        placeholderTextColor={colors.textSecondary}
         secureTextEntry
         autoCapitalize="none"
         value={password}
@@ -46,17 +47,17 @@ export default function Login() {
       />
       {message && <Text className="mb-3 text-center text-red-400">{message}</Text>}
       <Pressable
-        className="items-center rounded-xl bg-blue-500 py-3"
+        className="items-center rounded-xl bg-primary py-3"
         disabled={busy}
         onPress={() => submit('signIn')}>
         {busy ? (
-          <ActivityIndicator color="white" />
+          <ActivityIndicator color={colors.surface} />
         ) : (
-          <Text className="font-bold text-white">Anmelden</Text>
+          <Text className="font-bold text-surface">Anmelden</Text>
         )}
       </Pressable>
       <Pressable className="mt-4 items-center" disabled={busy} onPress={() => submit('signUp')}>
-        <Text className="text-blue-300">Registrieren</Text>
+        <Text className="text-muted">Registrieren</Text>
       </Pressable>
     </SafeAreaView>
   );

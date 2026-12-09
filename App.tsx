@@ -7,9 +7,10 @@ import { StatusBar } from 'expo-status-bar';
 import { Appearance, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import Tab0 from '@/views/Tab0';
-import Tab1 from '@/views/Tab1';
-import Tab2 from '@/views/Tab2';
+import Today from '@/views/Today';
+import Plan from '@/views/Plan';
+import Devices from '@/views/Devices';
+import Savings from '@/views/Savings';
 import Settings from '@/views/Settings';
 import Login from '@/views/Login';
 import { useSession } from '@/hooks/useSession';
@@ -42,22 +43,27 @@ export default function App() {
         <NavigationContainer theme={DarkTheme}>
           <Tab.Navigator screenOptions={{ headerShown: false }}>
             <Tab.Screen
-              name="Erste Seite"
-              component={Tab0}
-              options={{ tabBarIcon: sfSymbol('house', 'house') }}
+              name="Heute"
+              component={Today}
+              options={{ tabBarIcon: sfSymbol('house', 'house.fill') }}
             />
             <Tab.Screen
-              name="Listen"
-              component={Tab1}
-              options={{ tabBarIcon: sfSymbol('list.bullet', 'list.bullet') }}
+              name="Plan"
+              component={Plan}
+              options={{ tabBarIcon: sfSymbol('clock', 'clock.fill') }}
             />
             <Tab.Screen
-              name="TBD"
-              component={Tab2}
-              options={{ tabBarIcon: sfSymbol('cloud', 'cloud.fill') }}
+              name="Geräte"
+              component={Devices}
+              options={{ tabBarIcon: sfSymbol('powerplug.portrait', 'powerplug.portrait.fill') }}
             />
             <Tab.Screen
-              name="Einstellungen"
+              name="Ersparnis"
+              component={Savings}
+              options={{ tabBarIcon: sfSymbol('eurosign', 'eurosign') }}
+            />
+            <Tab.Screen
+              name="Mehr"
               component={Settings}
               options={{ tabBarIcon: sfSymbol('gearshape', 'gearshape.fill') }}
             />

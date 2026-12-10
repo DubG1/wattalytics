@@ -3,6 +3,14 @@ import {
   createNativeBottomTabNavigator,
   type NativeBottomTabIcon,
 } from '@react-navigation/bottom-tabs/unstable';
+import {
+  useFonts,
+  Figtree_400Regular,
+  Figtree_500Medium,
+  Figtree_600SemiBold,
+  Figtree_700Bold,
+  Figtree_800ExtraBold,
+} from '@expo-google-fonts/figtree';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -27,6 +35,17 @@ const sfSymbol =
   });
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+    Figtree_800ExtraBold,
+  });
+
+  // Warten, bis die Schrift geladen ist. Bei einem Fehler startet die App mit der Systemschrift.
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     <SafeAreaProvider>
       <NavigationContainer theme={navTheme}>

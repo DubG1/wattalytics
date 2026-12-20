@@ -8,6 +8,25 @@ import { colors } from '@/lib/colors'
 
 export default function Today() {
     {/*mock states and values*/ }
+    const currentDateFormatted = new Date().toLocaleDateString("de-DE", {
+        //day: "numeric",
+        //month: "long",
+        //year: "numeric",
+        //only hour + minute will also show date and then the hour + min seperated by , 
+        hour: "numeric",
+        minute: "numeric"
+
+    });
+    let timeOfDay = new Date().getHours();
+    let greeting = '';
+    if (timeOfDay < 11) {
+        greeting = "GUTEN MORGEN";
+    } else if (timeOfDay < 17) {
+        greeting = "GUTEN TAG";
+    } else {
+        greeting = "GUTEN ABEND";
+    }
+
     const [isCheapest, setIsCheapest] = useState(true);
     const testPrices = ["high", "high", "mid", "low", "low", "low", "mid", "mid", "high", "low", "low", "mid", "mid", "mid"];
     const [selectPrice, setSelectPrice] = useState<string | null>(null);
@@ -18,23 +37,22 @@ export default function Today() {
                 <View className="flex-row justify-between">
                     <View>
                         <Text className='text-textSecondary mt-1'>
-                            CURRENT DATE</Text>
-                        <Text className="text-text text-3xl font-extrabold ">
-                            GUTEN MORGEN
-                        </Text>
+                            {currentDateFormatted}</Text>
+                        <Text className="text-text text-2xl font-extrabold">
+                            {greeting} </Text>
                     </View>
                     <View className='items-end'>
                         <Text className="text-textSecondary mt-1">
                             CURRENT LOCATION
                         </Text>
                         <Text className="text-textSecondary mt-1">
-                            DYNAMIC FAREs
+                            DYNAMIC FARE
                         </Text>
                     </View>
 
 
                 </View>
-                <View className='bg-surface rounded-3xl p-5 mt-6' >
+                <View className='bg-surface rounded-3xl p-5 mt-3' >
                     <View className=' bg-background rounded-full flex-row p-1 '>
                         <Pressable onPress={() => setIsCheapest(true)} className={` flex-1 rounded-full py-4 justify-center items-center ${isCheapest ? 'bg-onPrimary' : ''}`}>
                             {/*</Pressable><Pressable className='bg-onPrimary flex-1 rounded-full py-4 justify-center items-center'>*/}

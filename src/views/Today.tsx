@@ -7,51 +7,157 @@ import { typography } from '@/lib/theme';
 import { colors } from '@/lib/colors'
 
 export default function Today() {
+    {/*mock states and values*/ }
     const [isCheapest, setIsCheapest] = useState(true);
+    const testPrices = ["high", "high", "mid", "low", "low", "low", "mid", "mid", "high", "low", "low", "mid", "mid", "mid"];
+    const [selectPrice, setSelectPrice] = useState<string | null>(null);
     return (
         <SafeAreaView className="bg-background flex-1">
             {/*contentContainerStyle={{ padding: 20 }}*/}
             <ScrollView contentContainerStyle={{ padding: 20 }} >
                 <View className="flex-row justify-between">
                     <View>
-                        <Text className='text-text'>
+                        <Text className='text-textSecondary mt-1'>
                             CURRENT DATE</Text>
-                        <Text className="text-3xl font-extrabold text-text">
+                        <Text className="text-text text-3xl font-extrabold ">
                             GUTEN MORGEN
                         </Text>
                     </View>
                     <View className='items-end'>
-                        <Text className="text-text">
+                        <Text className="text-textSecondary mt-1">
                             CURRENT LOCATION
                         </Text>
-                        <Text className="text-text">
-                            DYNAMIC FARE
+                        <Text className="text-textSecondary mt-1">
+                            DYNAMIC FAREs
                         </Text>
                     </View>
 
 
                 </View>
-                <View className='bg-surface rounded-3xl p-5 mt-2 ' >
+                <View className='bg-surface rounded-3xl p-5 mt-6' >
                     <View className=' bg-background rounded-full flex-row p-1 '>
-                        <Pressable className='bg-surface flex-1 rounded-full py-4 justfy-center items-center'>
+                        <Pressable onPress={() => setIsCheapest(true)} className={` flex-1 rounded-full py-4 justify-center items-center ${isCheapest ? 'bg-onPrimary' : ''}`}>
+                            {/*</Pressable><Pressable className='bg-onPrimary flex-1 rounded-full py-4 justify-center items-center'>*/}
                             <Text className='text-text font-extrabold'> Am günstigsten</Text>
                         </Pressable>
 
-                        <Pressable className=' flex-1 rounded-full py-4 justfy-center items-center'>
+                        <Pressable onPress={() => setIsCheapest(false)} className={` flex-1 rounded-full py-4 justify-center items-center ${!isCheapest ? 'bg-onPrimary' : ''}`}>
                             <Text className='text-text font-bold'> Am grünsten</Text>
                         </Pressable>
                     </View>
-                    <Text className='pt-16 text-text' >THE PRICE</Text>
-                </View>
-                <View className=''>
-                    {/*devices list, titles*/}
-                </View>
-                <View>
-                    {/*warning and buttons*/}
-                </View>
-            </ScrollView>
+                    <View className='mt-4'>
+                        <Text className='text-text font-bold' >
+                            <Text className='text-text text-4xl font-extrabold' >BIG NUMBA </Text>
+                            ct/kWh beispiel Text </Text>
+                    </View>
 
-        </SafeAreaView>
+                    <View>
+                        <Text className='text-textSecondary'> Am günstingsten dann und dann </Text>
+
+                    </View>
+                    <View className='flex-row h-8 rounded-full overflow-hidden '>
+                        {/*switch case for the graph mock-up"*/}
+                        {testPrices.map((price, index) => {
+                            let bgColorClass = '';
+                            switch (price) {
+                                case "high":
+                                    bgColorClass = "bg-priceHigh";
+                                    break;
+                                case "mid":
+                                    bgColorClass = "bg-priceMid";
+                                    break;
+                                case "low":
+                                    bgColorClass = "bg-priceLow";
+                                    break;
+                                default:
+                                    break;
+                            }
+                            return (
+                                <View key={index} className={`flex-1 ${bgColorClass} mr-0.5`}>
+                                    <Pressable className="flex-1" onPress={() => setSelectPrice(price)}>
+
+                                    </Pressable>
+                                </View>
+                            );
+                        })}
+
+                    </View>
+                    <View className="flex-row justify-between mt-1">
+                        <Text className='text-textSecondary'> jetzt </Text>
+                        <Text className='text-textSecondary'> 14 Uhr </Text>
+                        <Text className='text-textSecondary'> 18 Uhr </Text>
+                        <Text className='text-textSecondary'> 22 Uhr </Text>
+                    </View>
+                    {/*macht ein kleines menü auf, was der preis zeigt und schließt */}
+                    {selectPrice && (
+                        <View className="bg-dangerBackground rounded-xl p-2 mt-3 flex-row justify-between items-center">
+                            <Text className="text-text font-bold text-lg">
+                                STROMPREIS: {selectPrice.toUpperCase()}
+                            </Text>
+                            <Pressable className="bg-dangerText rounded-xl p-2" onPress={() => setSelectPrice(null)}>
+                                <Text className="text-onPrimary font-bold ">close</Text>
+                            </Pressable>
+                        </View>
+                    )}
+                    <View className='mt-3'>
+                        <Text className='text-textSecondary'> Der Preis für morgen kommt ab 14 Uhr. </Text>
+                    </View>
+
+                </View>
+
+                <Text className="text-text text-2xl mt-1 font-extrabold ">
+                    Bestе Zeit für deine Geräte</Text>
+
+                <View className='bg-surface rounded-3xl p-4 mt-2'>
+                    {/*devices list, titles*/}
+                    <View className='flex-row justify-between border-b border-gray-300 py-2'>
+                        <View>
+                            <Text className='text-text text-lg font-extrabold'>
+                                Waschmaschine </Text>
+                            <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                        </View>
+                        <View>
+                            <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
+                        </View>
+                    </View>
+                    <View className='flex-row justify-between border-b border-gray-300 py-2'>
+                        <View>
+                            <Text className='text-text text-lg font-extrabold'>
+                                Geschirrspüler </Text>
+                            <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                        </View>
+                        <View>
+                            <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
+                        </View>
+                    </View>
+                    <View className='flex-row justify-between py-2'>
+                        <View>
+                            <Text className='text-text text-lg font-extrabold'>
+                                Warmwasser-Boiler </Text>
+                            <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                        </View>
+                        <View>
+                            <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
+                        </View>
+                    </View>
+
+                </View>
+                <View className=' bg-dangerBackground rounded-3xl p-8 mt-2'>
+                    <View className='flex-row justify-between py-2'>
+                        <View className='flex-1 mr-2'>
+                            <Text className='text-text font-bold'>Alle drei um 12:00?
+                                <Text className='text-text font-normal'> Dann laufen bis zu 6,0 kW gleichzeitig.</Text> </Text>
+                        </View>
+                        <View className='bg-dangerText rounded-3xl p-4'>
+                            <Pressable onPress={() => alert("WIR MACHEN DEN PLAN")}>
+                                <Text className='text-onPrimary font-semibold'> Plan erstellen </Text>
+                            </Pressable>
+                        </View>
+                    </View>
+                </View>
+            </ScrollView >
+
+        </SafeAreaView >
     );
 }
 

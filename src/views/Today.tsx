@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { StyleSheet, View, Pressable, Text, Image, ScrollView, } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,16 +8,25 @@ import { colors } from '@/lib/colors'
 
 export default function Today() {
     {/*mock states and values*/ }
-    const currentDateFormatted = new Date().toLocaleDateString("de-DE", {
+    const [now, setNow] = useState(new Date());
+    useEffect(() => {
+        //set to 60000ms to save battery and remove "second: "numeric"" below
+        let timer = setInterval(() => { setNow(new Date()); }, 1000);
+        return () => {
+            clearInterval(timer);
+        };
+    }, []);
+    const currentDateFormatted = now.toLocaleDateString("de-DE", {
         //day: "numeric",
         //month: "long",
         //year: "numeric",
         //only hour + minute will also show date and then the hour + min seperated by , 
         hour: "numeric",
-        minute: "numeric"
+        minute: "numeric",
+        second: "numeric"
 
     });
-    let timeOfDay = new Date().getHours();
+    let timeOfDay = now.getHours();
     let greeting = '';
     if (timeOfDay < 11) {
         greeting = "GUTEN MORGEN";
@@ -26,6 +35,8 @@ export default function Today() {
     } else {
         greeting = "GUTEN ABEND";
     }
+
+
 
     const [isCheapest, setIsCheapest] = useState(true);
     const testPrices = ["high", "high", "mid", "low", "low", "low", "mid", "mid", "high", "low", "low", "mid", "mid", "mid"];

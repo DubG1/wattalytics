@@ -1,6 +1,7 @@
 // Farben aus dem Design "Wattalytics – App-Screens".
 // Einzige Quelle für alle Farben: theme.ts und tailwind.config.js lesen sie von hier.
 // Wichtig: Hier nichts aus React Native importieren, sonst kann Tailwind die Datei nicht laden.
+// bg- text- border-
 export const colors = {
   background: '#F6F0E8',      // Hintergrund aller Screens
   surface: '#FFFDF9',         // Karten, Tab-Leiste

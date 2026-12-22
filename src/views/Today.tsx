@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { StyleSheet, View, Pressable, Text, Image, ScrollView, } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-
+//standard 
+import { BrownAppButton } from '@/components/AppButtons'
 
 import { typography } from '@/lib/theme';
 import { colors } from '@/lib/colors'
 
 export default function Today() {
+    const dummyDeviceArray = [];
     {/*mock states and values*/ }
     const [now, setNow] = useState(new Date());
     useEffect(() => {
@@ -123,9 +125,8 @@ export default function Today() {
                             <Text className="text-text font-bold text-lg">
                                 STROMPREIS: {selectPrice.toUpperCase()}
                             </Text>
-                            <Pressable className="bg-dangerText rounded-xl p-2" onPress={() => setSelectPrice(null)}>
-                                <Text className="text-onPrimary font-bold ">close</Text>
-                            </Pressable>
+                            <BrownAppButton className="p-2" title='close' onPress={() => setSelectPrice(null)} />
+
                         </View>
                     )}
                     <View className='mt-3'>
@@ -177,13 +178,10 @@ export default function Today() {
                             <Text className='text-text font-bold'>Alle drei um 12:00?
                                 <Text className='text-text font-normal'> Dann laufen bis zu 6,0 kW gleichzeitig.</Text> </Text>
                         </View>
-                        <View className='bg-dangerText rounded-3xl p-4'>
-                            <Pressable onPress={() => alert("WIR MACHEN DEN PLAN")}>
-                                <Text className='text-onPrimary font-semibold'> Plan erstellen </Text>
-                            </Pressable>
-                        </View>
+                        <BrownAppButton className="p-4 w-full" title='Plan erstellen' onPress={() => alert("Wir machen den Plan!")} />
                     </View>
                 </View>
+
             </ScrollView >
 
         </SafeAreaView >

@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react';
 import { StyleSheet, View, Pressable, Text, Image, ScrollView } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
+import { useNavigation } from '@react-navigation/native';
 //standard 
 import { BrownAppButton } from '@/components/AppButtons'
+
+
 
 import { typography } from '@/lib/theme';
 import { colors } from '@/lib/colors'
@@ -11,6 +15,8 @@ import { Device } from '@/models/device'
 export default function Today() {
 
     const [devices, setDevices] = useState<Device[]>([])
+
+    const navigation = useNavigation<any>();
 
     {/*mock states and values*/ }
     const [now, setNow] = useState(new Date());
@@ -136,15 +142,18 @@ export default function Today() {
                         <Text className='text-textSecondary'> Der Preis für morgen kommt ab 14 Uhr. </Text>
                     </View>
                 </View>
-
+                <BrownAppButton
+                    className='p-2 mb-2' textClass='font-extrabold text-lg' title='+ neues Gerät hinzufügen (führt zu tab Geräte)'
+                    onPress={() => navigation.navigate('Geräte')}
+                />
                 {/* dummy data zod schema */}
                 {devices.length === 0 ? (
 
-                    <View><BrownAppButton
-                        className='p-16' textClass='font-extrabold text-xl' title=' + neues Gerät hinzufügen'
+                    <BrownAppButton
+                        className='p-4' textClass='font-extrabold text-xl' title=' + neues Gerät hinzufügen (test)'
                         onPress={() => { setDevices([...devices, { id: "1", name: "Washmaschine", peakKW: 1, energyKwH: 1, durationHours: 5 }]) }}
                     />
-                    </View>
+
 
                 ) : (<>
                     <Text className="text-text text-2xl mt-1 font-extrabold ">

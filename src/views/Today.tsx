@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, View, Pressable, Text, Image, ScrollView, DeviceInfoConstants, } from 'react-native';
+import { StyleSheet, View, Pressable, Text, Image, ScrollView } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 //standard 
 import { BrownAppButton } from '@/components/AppButtons'
@@ -7,7 +7,6 @@ import { BrownAppButton } from '@/components/AppButtons'
 import { typography } from '@/lib/theme';
 import { colors } from '@/lib/colors'
 import { Device } from '@/models/device'
-import { id } from 'zod/v4/locales';
 
 export default function Today() {
 
@@ -186,9 +185,6 @@ export default function Today() {
                     </View>
                 </>
                 )}
-
-
-
 
                 <View className=' bg-dangerBackground rounded-3xl p-8 mt-2'>
                     <View className='flex-row justify-between py-2'>

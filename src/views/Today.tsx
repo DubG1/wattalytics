@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, View, Pressable, Text, Image, ScrollView, } from 'react-native';
+import { StyleSheet, View, Pressable, Text, Image, ScrollView, DeviceInfoConstants, } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 //standard 
 import { BrownAppButton } from '@/components/AppButtons'
 
 import { typography } from '@/lib/theme';
 import { colors } from '@/lib/colors'
+import { Device } from '@/models/device'
+import { id } from 'zod/v4/locales';
 
 export default function Today() {
-    const dummyDeviceArray = [];
+
+    const [devices, setDevices] = useState<Device[]>([])
+
     {/*mock states and values*/ }
     const [now, setNow] = useState(new Date());
     useEffect(() => {
@@ -38,11 +42,11 @@ export default function Today() {
         greeting = "GUTEN ABEND";
     }
 
-
-
     const [isCheapest, setIsCheapest] = useState(true);
     const testPrices = ["high", "high", "mid", "low", "low", "low", "mid", "mid", "high", "low", "low", "mid", "mid", "mid"];
     const [selectPrice, setSelectPrice] = useState<string | null>(null);
+
+
     return (
         <SafeAreaView className="bg-background flex-1">
             {/*contentContainerStyle={{ padding: 20 }}*/}
@@ -125,61 +129,76 @@ export default function Today() {
                             <Text className="text-text font-bold text-lg">
                                 STROMPREIS: {selectPrice.toUpperCase()}
                             </Text>
-                            <BrownAppButton className="p-2" title='close' onPress={() => setSelectPrice(null)} />
+                            <BrownAppButton className="p-2" textClass='font-semibold' title='close' onPress={() => setSelectPrice(null)} />
 
                         </View>
                     )}
                     <View className='mt-3'>
                         <Text className='text-textSecondary'> Der Preis für morgen kommt ab 14 Uhr. </Text>
                     </View>
-
                 </View>
 
-                <Text className="text-text text-2xl mt-1 font-extrabold ">
-                    Bestе Zeit für deine Geräte</Text>
+                {/* dummy data zod schema */}
+                {devices.length === 0 ? (
 
-                <View className='bg-surface rounded-3xl p-4 mt-2'>
-                    {/*devices list, titles*/}
-                    <View className='flex-row justify-between border-b border-gray-300 py-2'>
-                        <View>
-                            <Text className='text-text text-lg font-extrabold'>
-                                Waschmaschine </Text>
-                            <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
-                        </View>
-                        <View>
-                            <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
-                        </View>
-                    </View>
-                    <View className='flex-row justify-between border-b border-gray-300 py-2'>
-                        <View>
-                            <Text className='text-text text-lg font-extrabold'>
-                                Geschirrspüler </Text>
-                            <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
-                        </View>
-                        <View>
-                            <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
-                        </View>
-                    </View>
-                    <View className='flex-row justify-between py-2'>
-                        <View>
-                            <Text className='text-text text-lg font-extrabold'>
-                                Warmwasser-Boiler </Text>
-                            <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
-                        </View>
-                        <View>
-                            <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
-                        </View>
+                    <View><BrownAppButton
+                        className='p-16' textClass='font-extrabold text-xl' title=' + neues Gerät hinzufügen'
+                        onPress={() => { setDevices([...devices, { id: "1", name: "Washmaschine", peakKW: 1, energyKwH: 1, durationHours: 5 }]) }}
+                    />
                     </View>
 
-                </View>
+                ) : (<>
+                    <Text className="text-text text-2xl mt-1 font-extrabold ">
+                        Bestе Zeit für deine Geräte</Text>
+                    <View className='bg-surface rounded-3xl p-4 mt-2'>
+                        {/*DUMMY DEVICE LIST*/}
+                        <View className='flex-row justify-between border-b border-gray-300 py-2'>
+                            <View>
+                                <Text className='text-text text-lg font-extrabold'>
+                                    Waschmaschine </Text>
+                                <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                            </View>
+                            <View>
+                                <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
+                            </View>
+                        </View>
+                        <View className='flex-row justify-between border-b border-gray-300 py-2'>
+                            <View>
+                                <Text className='text-text text-lg font-extrabold'>
+                                    Geschirrspüler </Text>
+                                <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                            </View>
+                            <View>
+                                <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
+                            </View>
+                        </View>
+                        <View className='flex-row justify-between py-2'>
+                            <View>
+                                <Text className='text-text text-lg font-extrabold'>
+                                    Warmwasser-Boiler </Text>
+                                <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                            </View>
+                            <View>
+                                <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
+                            </View>
+                        </View>
+                        <BrownAppButton className='p-4' textClass='font-extrabold' title="nulify deviceArray" onPress={() => { setDevices([]) }} />
+                    </View>
+                </>
+                )}
+
+
+
+
                 <View className=' bg-dangerBackground rounded-3xl p-8 mt-2'>
                     <View className='flex-row justify-between py-2'>
                         <View className='flex-1 mr-2'>
                             <Text className='text-text font-bold'>Alle drei um 12:00?
                                 <Text className='text-text font-normal'> Dann laufen bis zu 6,0 kW gleichzeitig.</Text> </Text>
                         </View>
-                        <BrownAppButton className="p-4 w-full" title='Plan erstellen' onPress={() => alert("Wir machen den Plan!")} />
+                        <BrownAppButton className="p-4 w-full" textClass="font-extrabold" title='Plan erstellen' onPress={() => alert("Wir machen den Plan!")} />
                     </View>
+
                 </View>
 
             </ScrollView >

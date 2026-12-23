@@ -11,15 +11,17 @@ type BrownAppButtonProps = {
     title: string;          //obligatory -> has to always have a text
     onPress: () => void;    //obligatory -> will always be a PRESSABLE button
     className?: string;     //optional -> CAN have additional tailwind styles
+    textClass?: string;     //optional -> CAN have additional tailwind styles
 }
 
-export function BrownAppButton({ title, onPress, className = "" }: BrownAppButtonProps) {
+export function BrownAppButton({ title, onPress, className, textClass = "" }: BrownAppButtonProps) {
     return (
         <View>
             <Pressable
                 onPress={onPress}
                 className={`bg-dangerText rounded-3xl ${className}`}>
-                <Text className="text-onPrimary font-semibold"> {title} </Text>
+                <Text
+                    className={`text-onPrimary ${textClass}`}> {title} </Text>
             </Pressable>
         </View>
     );

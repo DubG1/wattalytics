@@ -147,8 +147,8 @@ export default function Today() {
                     onPress={() => navigation.navigate('Geräte')}
                 />
                 {/* dummy data zod schema */}
-                {devices.length === 0 ? (
 
+                {devices.length === 0 ? (
                     <BrownAppButton
                         className='p-4' textClass='font-extrabold text-xl' title=' + neues Gerät hinzufügen (test)'
                         onPress={() => { setDevices([...devices, { id: "1", name: "Washmaschine", peakKW: 1, energyKwH: 1, durationHours: 5 }]) }}

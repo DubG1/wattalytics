@@ -3,3 +3,9 @@
 export function toText(value: number): string {
   return String(value).replace('.', ',');
 }
+
+// Wandelt eine Eingabe in eine Zahl um, z. B. '7,4' → 7.4.
+// Ungültiger Text wird zu NaN, ein leeres Feld zu 0. Beides lehnt deviceSchema ab.
+export function toNumber(text: string): number {
+  return Number(text.replace(',', '.'));
+}

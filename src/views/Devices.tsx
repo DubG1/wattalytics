@@ -8,6 +8,7 @@ import { toText } from '@/lib/numbers';
 import { useCallback, useState } from 'react';
 import type { Device } from '@/models/device';
 import { getDevices } from '@/services/deviceStorage';
+import { BrownAppButton } from '@/components/AppButtons';
 
 type Status = 'loading' | 'error' | 'ready';
 
@@ -45,14 +46,18 @@ export default function Devices() {
       <Text className="text-text" style={typography.h1}>
         Deine Geräte
       </Text>
-      <Pressable
+      <BrownAppButton
+        className='my-4 items-center self-center px-6 py-3 bg-primary'
+        title="+ Gerät hinzufügen"
+        onPress={() => navigation.navigate('DeviceForm')} />
+      {/*      <Pressable
         className="my-4 items-center self-center rounded-full bg-primary px-6 py-3 active:bg-primaryPressed"
         onPress={() => navigation.navigate('DeviceForm')}>
         <Text className="text-onPrimary" style={typography.button}>
           + Gerät hinzufügen
         </Text>
       </Pressable>
-
+*/}
       {status === 'loading' && <ActivityIndicator />}
 
       {status === 'error' && (

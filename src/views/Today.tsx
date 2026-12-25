@@ -58,16 +58,16 @@ export default function Today() {
             <ScrollView contentContainerStyle={{ padding: 20 }} >
                 <View className="flex-row justify-between">
                     <View>
-                        <Text className='text-textSecondary mt-1'>
+                        <Text className='text-textSecondary' style={typography.small}>
                             {currentDateFormatted}</Text>
-                        <Text className="text-text text-2xl font-extrabold">
+                        <Text className="text-text" style={typography.h1}>
                             {greeting} </Text>
                     </View>
                     <View className='items-end'>
-                        <Text className="text-textSecondary mt-1">
+                        <Text className="text-textSecondary" style={typography.small}>
                             CURRENT LOCATION
                         </Text>
-                        <Text className="text-textSecondary mt-1">
+                        <Text className="text-textSecondary" style={typography.small}>
                             DYNAMIC FARE
                         </Text>
                     </View>
@@ -78,21 +78,21 @@ export default function Today() {
                     <View className=' bg-background rounded-full flex-row p-1 '>
                         <Pressable onPress={() => setIsCheapest(true)} className={` flex-1 rounded-full py-4 justify-center items-center ${isCheapest ? 'bg-onPrimary' : ''}`}>
                             {/*</Pressable><Pressable className='bg-onPrimary flex-1 rounded-full py-4 justify-center items-center'>*/}
-                            <Text className='text-text font-extrabold'> Am günstigsten</Text>
+                            <Text className='text-text' style={typography.button}> Am günstigsten</Text>
                         </Pressable>
 
                         <Pressable onPress={() => setIsCheapest(false)} className={` flex-1 rounded-full py-4 justify-center items-center ${!isCheapest ? 'bg-onPrimary' : ''}`}>
-                            <Text className='text-text font-bold'> Am grünsten</Text>
+                            <Text className='text-text' style={typography.button}> Am grünsten</Text>
                         </Pressable>
                     </View>
                     <View className='mt-4'>
-                        <Text className='text-text font-bold' >
-                            <Text className='text-text text-4xl font-extrabold' >BIG NUMBA </Text>
+                        <Text className='text-text' style={typography.button}>
+                            <Text className='text-text' style={typography.number} >1337 </Text>
                             ct/kWh beispiel Text </Text>
                     </View>
 
                     <View>
-                        <Text className='text-textSecondary'> Am günstingsten dann und dann </Text>
+                        <Text className='text-textSecondary' style={typography.secondaryLarge}> Am günstingsten dann und dann </Text>
 
                     </View>
                     <View className='flex-row h-8 rounded-full overflow-hidden '>
@@ -123,48 +123,49 @@ export default function Today() {
 
                     </View>
                     <View className="flex-row justify-between mt-1">
-                        <Text className='text-textSecondary'> jetzt </Text>
-                        <Text className='text-textSecondary'> 14 Uhr </Text>
-                        <Text className='text-textSecondary'> 18 Uhr </Text>
-                        <Text className='text-textSecondary'> 22 Uhr </Text>
+                        <Text className='text-textSecondary' style={typography.secondaryLarge}> jetzt </Text>
+                        <Text className='text-textSecondary' style={typography.secondaryLarge}> 14 Uhr </Text>
+                        <Text className='text-textSecondary' style={typography.secondaryLarge}> 18 Uhr </Text>
+                        <Text className='text-textSecondary' style={typography.secondaryLarge}> 22 Uhr </Text>
                     </View>
                     {/*macht ein kleines menü auf, was der preis zeigt und schließt */}
                     {selectPrice && (
                         <View className="bg-dangerBackground rounded-xl p-2 mt-3 flex-row justify-between items-center">
-                            <Text className="text-text font-bold text-lg">
+                            <Text className="text-text" style={typography.h2}>
                                 STROMPREIS: {selectPrice.toUpperCase()}
                             </Text>
-                            <BrownAppButton className="p-2" textClass='font-semibold' title='close' onPress={() => setSelectPrice(null)} />
+                            <BrownAppButton className="p-2 bg-dangerText" title='close' onPress={() => setSelectPrice(null)} />
 
                         </View>
                     )}
                     <View className='mt-3'>
-                        <Text className='text-textSecondary'> Der Preis für morgen kommt ab 14 Uhr. </Text>
+                        <Text className='text-textSecondary' style={typography.secondaryLarge}> Der Preis für morgen kommt ab 14 Uhr. </Text>
                     </View>
                 </View>
                 <BrownAppButton
-                    className='p-2 mb-2' textClass='font-extrabold text-lg' title='+ neues Gerät hinzufügen (führt zu tab Geräte)'
-                    onPress={() => navigation.navigate('Geräte')}
+                    className='p-2 mb-2 bg-primary' title='+ neues Gerät hinzufügen (führt zu tab Geräte)'
+                    onPress={() => navigation.navigate('DeviceForm')}
                 />
                 {/* dummy data zod schema */}
 
                 {devices.length === 0 ? (
                     <BrownAppButton
-                        className='p-4' textClass='font-extrabold text-xl' title=' + neues Gerät hinzufügen (test)'
+                        className='p-4 bg-primary' title=' + neues Gerät hinzufügen (test)'
                         onPress={() => { setDevices([...devices, { id: "1", name: "Washmaschine", peakKW: 1, energyKwH: 1, durationHours: 5 }]) }}
                     />
 
 
                 ) : (<>
-                    <Text className="text-text text-2xl mt-1 font-extrabold ">
+                    {/*text-2xl mt-1 font-extrabold*/}
+                    <Text className="text-text" style={typography.h2}>
                         Bestе Zeit für deine Geräte</Text>
                     <View className='bg-surface rounded-3xl p-4 mt-2'>
                         {/*DUMMY DEVICE LIST*/}
                         <View className='flex-row justify-between border-b border-gray-300 py-2'>
                             <View>
-                                <Text className='text-text text-lg font-extrabold'>
+                                <Text className='text-text' style={typography.bodyStrong}>
                                     Waschmaschine </Text>
-                                <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                                <Text className='text-textSecondary' style={typography.secondary}>Start 13:37, spart X.xX€</Text>
                             </View>
                             <View>
                                 <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
@@ -172,9 +173,9 @@ export default function Today() {
                         </View>
                         <View className='flex-row justify-between border-b border-gray-300 py-2'>
                             <View>
-                                <Text className='text-text text-lg font-extrabold'>
+                                <Text className='text-text' style={typography.bodyStrong}>
                                     Geschirrspüler </Text>
-                                <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                                <Text className='text-textSecondary' style={typography.secondary}>Start 13:37, spart X.xX€</Text>
                             </View>
                             <View>
                                 <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
@@ -182,15 +183,15 @@ export default function Today() {
                         </View>
                         <View className='flex-row justify-between py-2'>
                             <View>
-                                <Text className='text-text text-lg font-extrabold'>
-                                    Warmwasser-Boiler </Text>
-                                <Text className='text-textSecondary'>Start 13:37, spart X.xX€</Text>
+                                <Text className='text-text' style={typography.bodyStrong}>
+                                    Warmwasser-Boiler</Text>
+                                <Text className='text-textSecondary' style={typography.secondary}>Start 13:37, spart X.xX€</Text>
                             </View>
                             <View>
                                 <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
                             </View>
                         </View>
-                        <BrownAppButton className='p-4' textClass='font-extrabold' title="nulify deviceArray" onPress={() => { setDevices([]) }} />
+                        <BrownAppButton className='p-4 bg-primary' title="nulify deviceArray" onPress={() => { setDevices([]) }} />
                     </View>
                 </>
                 )}
@@ -201,7 +202,7 @@ export default function Today() {
                             <Text className='text-text font-bold'>Alle drei um 12:00?
                                 <Text className='text-text font-normal'> Dann laufen bis zu 6,0 kW gleichzeitig.</Text> </Text>
                         </View>
-                        <BrownAppButton className="p-4 w-full" textClass="font-extrabold" title='Plan erstellen' onPress={() => alert("Wir machen den Plan!")} />
+                        <BrownAppButton className="p-4 w-full bg-dangerText" title='Plan erstellen' onPress={() => alert("Wir machen den Plan!")} />
                     </View>
 
                 </View>

@@ -1,3 +1,4 @@
+import { typography } from "@/lib/theme";
 import { Pressable, Text, View } from "react-native";
 
 
@@ -19,8 +20,9 @@ export function BrownAppButton({ title, onPress, className, textClass = "" }: Br
         <View>
             <Pressable
                 onPress={onPress}
-                className={`bg-dangerText rounded-3xl ${className}`}>
+                className={`rounded-3xl ${className}`}>
                 <Text
+                    style={typography.button}
                     className={`text-onPrimary ${textClass}`}> {title} </Text>
             </Pressable>
         </View>

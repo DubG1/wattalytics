@@ -2,11 +2,11 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { typography } from '@/lib/theme';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/navigation/types';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { deviceSchema } from '@/models/device';
 import * as Crypto from 'expo-crypto';
-import { toNumber } from '@/lib/numbers';
-import { createDevice } from '@/services/deviceStorage';
+import { toNumber, toText } from '@/lib/numbers';
+import { createDevice, getDevice, updateDevice } from '@/services/deviceStorage';
 import FormInput from '@/components/FormInput';
 
 // Typ der Props, die der Stack diesem Screen gibt. React Navigation in App.tsx ruft die Komponente auf und übergibt ihr 2 Props: navigation (Seite wechseln) und route (Parameter)
@@ -21,10 +21,11 @@ type FormField = keyof typeof EMPTY_FORM; // nur die Feldnamen: 'name' | 'energy
 type FormErrors = Partial<Record<FormField, string>>; // Record: ein Text pro Feldname, Partial: jeder darf fehlen
 
 // Formular zum Anlegen und Bearbeiten von Geräten (WAT-19)
-export default function DeviceForm({ navigation }: Props) {
+export default function DeviceForm({ navigation, route }: Props) {
   const [form, setForm] = useState(EMPTY_FORM); // was gerade in den Feldern steht
   const [errors, setErrors] = useState<FormErrors>({}); // Meldung pro Feld, {} = keine Fehler
   const [isSaving, setIsSaving] = useState(false); // sperrt den Knopf beim Speichern
+  const deviceId = route.params?.deviceId; // undefined = neues Gerät
 
   // Ändert nur ein Feld: ...old kopiert alle Felder, [field] überschreibt eines davon. [field] bedeutet: Der Feldname kommt aus der Variable, z.B. name
   function changeField(field: FormField, text: string) {
@@ -35,7 +36,7 @@ export default function DeviceForm({ navigation }: Props) {
   async function handleSave() {
     // 1. Eingaben prüfen: safeParse liefert success/!success, Gültige Werte stehen in result.data, Fehler in result.error.issues
     const result = deviceSchema.safeParse({
-      id: Crypto.randomUUID(), // eindeutige ID
+      id: deviceId ?? Crypto.randomUUID(), // alte ID behalten oder neue erzeugen
       name: form.name,
       energyKwH: toNumber(form.energyKwH),
       durationHours: toNumber(form.durationHours),
@@ -58,7 +59,11 @@ export default function DeviceForm({ navigation }: Props) {
     setErrors({});
     setIsSaving(true); // verhindert doppeltes Speichern
     try {
-      await createDevice(result.data);
+      if (deviceId) {
+        await updateDevice(deviceId, result.data);
+      } else {
+        await createDevice(result.data);
+      }
       navigation.goBack(); // zurück zur Liste, sie lädt durch useFocusEffect neu
     } catch (error) {
       console.error('Gerät speichern:', error);
@@ -68,6 +73,28 @@ export default function DeviceForm({ navigation }: Props) {
     }
   }
 
+  // Beim Bearbeiten: gespeichertes Gerät laden und das Formular damit füllen
+  useEffect(() => {
+    if (!deviceId) return; // neues Gerät: nichts laden
+    async function loadDevice(id: string) {
+      try {
+        const device = await getDevice(id);
+        if (!device) throw new Error(`Gerät nicht gefunden: ${id}`);
+        setForm({
+          name: device.name,
+          energyKwH: toText(device.energyKwH),
+          durationHours: toText(device.durationHours),
+          peakKW: toText(device.peakKW),
+        });
+      } catch (error) {
+        console.error('Gerät laden:', error);
+        Alert.alert('Fehler', 'Das Gerät konnte nicht geladen werden');
+        navigation.goBack();
+      }
+    }
+    loadDevice(deviceId);
+  }, [deviceId, navigation]);
+
   return (
     <ScrollView
       contentContainerClassName="gap-4 p-5"
@@ -75,7 +102,7 @@ export default function DeviceForm({ navigation }: Props) {
       automaticallyAdjustKeyboardInsets // iPhone: Tastatur verdeckt kein Feld
     >
       <Text className="text-text" style={typography.h1}>
-        Gerät hinzufügen
+        {deviceId ? 'Gerät bearbeiten' : 'Gerät hinzufügen'}
       </Text>
       {/* Jedes Feld zeigt seinen Wert aus form und meldet neuen Text an changeField */}
       <View className="gap-3 rounded-3xl bg-surface p-4">
@@ -118,7 +145,7 @@ export default function DeviceForm({ navigation }: Props) {
         disabled={isSaving}
         onPress={handleSave}>
         <Text className="text-onPrimary" style={typography.button}>
-          Gerät speichern
+          {deviceId ? 'Änderungen speichern' : 'Gerät speichern'}
         </Text>
       </Pressable>
     </ScrollView>

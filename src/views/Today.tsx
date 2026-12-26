@@ -222,12 +222,14 @@ export default function Today() {
                         <BrownAppButton
                             className='p-2 mb-2 ' title='+ neues Gerät hinzufügen (-> Geräte)'
                             onPress={() => navigation.navigate('DeviceForm')}
+
                         />
                         {/* Platzhalter Taste um nur Geräte entfernen zu können */}
-                        <BrownAppButton
+                        {/*<BrownAppButton
                             className='p-2 mb-2 ' title='Geräte entfernen'
                             onPress={() => handleDeleteAll()}
-                        />
+                            disabled={false}
+                        />*/}
                         <View className=' bg-dangerBackground rounded-3xl p-8 mt-2'>
                             <View className='flex-row justify-between py-2'>
                                 <View className='flex-1 mr-2'>

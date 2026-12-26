@@ -20,7 +20,7 @@ export function BrownAppButton({ title, onPress, className, textClass = "" }: Br
         <View>
             <Pressable
                 onPress={onPress}
-                className={`rounded-3xl ${className}`}>
+                className={`rounded-full items-center bg-primary active:bg-primaryPressed ${className}`}>
                 <Text
                     style={typography.button}
                     className={`text-onPrimary ${textClass}`}> {title} </Text>

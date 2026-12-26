@@ -8,6 +8,7 @@ import * as Crypto from 'expo-crypto';
 import { toNumber } from '@/lib/numbers';
 import { createDevice } from '@/services/deviceStorage';
 import FormInput from '@/components/FormInput';
+import { BrownAppButton } from '@/components/AppButtons';
 
 // Typ der Props, die der Stack diesem Screen gibt. React Navigation in App.tsx ruft die Komponente auf und übergibt ihr 2 Props: navigation (Seite wechseln) und route (Parameter)
 // RootStackParamList: die Liste aller Screens im Stack mit ihren Parametern.
@@ -113,14 +114,21 @@ export default function DeviceForm({ navigation }: Props) {
           numeric
         />
       </View>
-      <Pressable
+      <BrownAppButton
+        className='py-4 '
+        title='Gerät speichern'
+        onPress={handleSave}
+
+      />
+      {/*<Pressable
         className="items-center rounded-full bg-primary py-4 active:bg-primaryPressed"
         disabled={isSaving}
         onPress={handleSave}>
         <Text className="text-onPrimary" style={typography.button}>
           Gerät speichern
         </Text>
-      </Pressable>
+      </Pressable>*/}
+
     </ScrollView>
   );
 }

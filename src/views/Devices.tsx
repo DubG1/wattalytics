@@ -47,7 +47,7 @@ export default function Devices() {
         Deine Geräte
       </Text>
       <BrownAppButton
-        className='my-4 items-center self-center px-6 py-3 bg-primary'
+        className='my-4 items-center self-center px-6 py-3 '
         title="+ Gerät hinzufügen"
         onPress={() => navigation.navigate('DeviceForm')} />
       {/*      <Pressable
@@ -65,13 +65,17 @@ export default function Devices() {
           <Text className="text-text" style={typography.body}>
             Deine Geräte konnten nicht geladen werden.
           </Text>
-          <Pressable
+          <BrownAppButton
+            className='px-6 py-3 '
+            onPress={loadDevices}
+            title='Nochmal versuchen' />
+          {/* <Pressable
             className="rounded-full bg-primary px-6 py-3 active:bg-primaryPressed"
             onPress={loadDevices}>
             <Text className="text-onPrimary" style={typography.button}>
               Nochmal versuchen
             </Text>
-          </Pressable>
+          </Pressable>*/}
         </View>
       )}
 

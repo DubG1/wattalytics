@@ -134,7 +134,7 @@ export default function Today() {
                             <Text className="text-text" style={typography.h2}>
                                 STROMPREIS: {selectPrice.toUpperCase()}
                             </Text>
-                            <BrownAppButton className="p-2 bg-dangerText" title='close' onPress={() => setSelectPrice(null)} />
+                            <BrownAppButton className="p-2 " title='close' onPress={() => setSelectPrice(null)} />
 
                         </View>
                     )}
@@ -143,14 +143,14 @@ export default function Today() {
                     </View>
                 </View>
                 <BrownAppButton
-                    className='p-2 mb-2 bg-primary' title='+ neues Gerät hinzufügen (führt zu tab Geräte)'
+                    className='p-2 mb-2 ' title='+ neues Gerät hinzufügen (führt zu tab Geräte)'
                     onPress={() => navigation.navigate('DeviceForm')}
                 />
                 {/* dummy data zod schema */}
 
                 {devices.length === 0 ? (
                     <BrownAppButton
-                        className='p-4 bg-primary' title=' + neues Gerät hinzufügen (test)'
+                        className='p-4' title=' + neues Gerät hinzufügen (test)'
                         onPress={() => { setDevices([...devices, { id: "1", name: "Washmaschine", peakKW: 1, energyKwH: 1, durationHours: 5 }]) }}
                     />
 
@@ -191,7 +191,7 @@ export default function Today() {
                                 <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
                             </View>
                         </View>
-                        <BrownAppButton className='p-4 bg-primary' title="nulify deviceArray" onPress={() => { setDevices([]) }} />
+                        <BrownAppButton className='p-4 ' title="nulify deviceArray" onPress={() => { setDevices([]) }} />
                     </View>
                 </>
                 )}
@@ -202,7 +202,7 @@ export default function Today() {
                             <Text className='text-text font-bold'>Alle drei um 12:00?
                                 <Text className='text-text font-normal'> Dann laufen bis zu 6,0 kW gleichzeitig.</Text> </Text>
                         </View>
-                        <BrownAppButton className="p-4 w-full bg-dangerText" title='Plan erstellen' onPress={() => alert("Wir machen den Plan!")} />
+                        <BrownAppButton className="p-4 w-full " title='Plan erstellen' onPress={() => alert(`WIR MACHEN DEN PLANN ${navigation.navigate('Plan')}`)} />
                     </View>
 
                 </View>

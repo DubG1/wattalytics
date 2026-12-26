@@ -16,25 +16,43 @@ export default function Today() {
 
     const [devices, setDevices] = useState<Device[]>([])
 
-    //loads from tab devices
-    async function loadData() {
-        setDevices(await getDevices());
-    }
-    //TEST FUNCTION
-    //deletes ALL displayed devices in the TODAY screen
-    async function handleDeleteAll() {
-        for (const device of devices) {
-            await deleteDevice(device.id);
+    /** 
+     *  Lädt alle Geräte und setzt den Status.
+     *  useCallback führt die Funktion nicht aus, 
+     * sondern merkt sie sich: [] = bei jedem Rendern dieselbe
+     * (COPY DIRECTLY OVER FROM Devices.tsx)
+     */
+    const loadData = useCallback(async () => {
+        try {
+            const list = await getDevices();
+            list.sort((a, b) => a.name.localeCompare(b.name));
+            setDevices(list);
+        } catch (error) {
+            console.error('Geräte laden:', error);
         }
-        await loadData();
-    }
-
-    // Ohne useCallback: laden → neu rendern → neue Funktion → Effekt lädt wieder → Endlosschleife
+    }, []);
+    // Läuft jedes Mal, wenn der Screen sichtbar wird, damit neue Geräte sofort erscheinen
     useFocusEffect(
+        // Ohne useCallback: laden → neu rendern → neue Funktion → Effekt lädt wieder → Endlosschleife
         useCallback(() => {
             loadData();
         }, [loadData])
     );
+
+    //TEST FUNCTION
+    //deletes ALL displayed devices in the TODAY screen
+    async function handleDeleteAll() {
+        try {
+            for (const device of devices) {
+                await deleteDevice(device.id);
+            }
+            await loadData();
+        } catch (error) {
+            console.error('Geräte entfernen:', error);
+        }
+    }
+
+
     const navigation = useNavigation<any>();
 
     {/*mock states and values*/ }

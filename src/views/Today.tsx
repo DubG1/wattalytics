@@ -1,21 +1,40 @@
-import { useState, useEffect } from 'react';
-import { StyleSheet, View, Pressable, Text, Image, ScrollView } from 'react-native';
+import { useState, useEffect, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { StyleSheet, View, Pressable, Text, Image, ScrollView, FlatList } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-
 import { useNavigation } from '@react-navigation/native';
 //standard 
 import { BrownAppButton } from '@/components/AppButtons'
 
-
-
 import { typography } from '@/lib/theme';
 import { colors } from '@/lib/colors'
 import { Device } from '@/models/device'
+import { getDevices, deleteDevice } from '@/services/deviceStorage';
+import { toText } from '@/lib/numbers';
 
 export default function Today() {
 
     const [devices, setDevices] = useState<Device[]>([])
 
+    //loads from tab devices
+    async function loadData() {
+        setDevices(await getDevices());
+    }
+    //TEST FUNCTION
+    //deletes ALL displayed devices in the TODAY screen
+    async function handleDeleteAll() {
+        for (const device of devices) {
+            await deleteDevice(device.id);
+        }
+        await loadData();
+    }
+
+    // Ohne useCallback: laden → neu rendern → neue Funktion → Effekt lädt wieder → Endlosschleife
+    useFocusEffect(
+        useCallback(() => {
+            loadData();
+        }, [loadData])
+    );
     const navigation = useNavigation<any>();
 
     {/*mock states and values*/ }
@@ -35,7 +54,6 @@ export default function Today() {
         hour: "numeric",
         minute: "numeric",
         second: "numeric"
-
     });
     let timeOfDay = now.getHours();
     let greeting = '';
@@ -71,7 +89,6 @@ export default function Today() {
                             DYNAMIC FARE
                         </Text>
                     </View>
-
 
                 </View>
                 <View className='bg-surface rounded-3xl p-5 mt-3' >
@@ -142,73 +159,69 @@ export default function Today() {
                         <Text className='text-textSecondary' style={typography.secondaryLarge}> Der Preis für morgen kommt ab 14 Uhr. </Text>
                     </View>
                 </View>
-                <BrownAppButton
-                    className='p-2 mb-2 ' title='+ neues Gerät hinzufügen (führt zu tab Geräte)'
-                    onPress={() => navigation.navigate('DeviceForm')}
-                />
-                {/* dummy data zod schema */}
 
+                {/**Interaktion zwischen den Tabs Today and Devices
+                 * if no devices -> button: + erstes Gerät hinzufügen
+                 * if >= 1 devices -> buttons: + neues Gerät hinzufügen (-> Geräte) & Geräte entfernen
+                */}
                 {devices.length === 0 ? (
                     <BrownAppButton
-                        className='p-4' title=' + neues Gerät hinzufügen (test)'
-                        onPress={() => { setDevices([...devices, { id: "1", name: "Washmaschine", peakKW: 1, energyKwH: 1, durationHours: 5 }]) }}
+                        className="p-2 mb-2"
+                        title="+ erstes Gerät hinzufügen"
+                        onPress={() => navigation.navigate('DeviceForm')}
                     />
+                ) : (
+                    <>
+                        <Text className="text-text mt-4" style={typography.h2}>
+                            Beste Zeit für deine Geräte
+                        </Text>
+                        {/* die Flatlist aus device.tsx hier umfunktioniert */}
+                        <FlatList
+                            className="grow-0 rounded-3xl bg-surface px-4 mt-2"
+                            data={devices}
+                            scrollEnabled={false}
+                            keyExtractor={(device) => device.id}
+                            ItemSeparatorComponent={() => <View className="h-px bg-border" />}
+                            renderItem={({ item }) => (
+                                <Pressable
+                                    className="flex-row items-center justify-between py-3 active:opacity-60"
+                                    onPress={() => navigation.navigate('DeviceForm', { deviceId: item.id })}
+                                >
+                                    <View>
+                                        <Text className="text-text" style={typography.bodyStrong}>
+                                            {item.name}
+                                        </Text>
+                                        <Text className="text-textSecondary" style={typography.secondary}>
+                                            Start 13:37, spart X.xX€
+                                        </Text>
+                                    </View>
 
-
-                ) : (<>
-                    {/*text-2xl mt-1 font-extrabold*/}
-                    <Text className="text-text" style={typography.h2}>
-                        Bestе Zeit für deine Geräte</Text>
-                    <View className='bg-surface rounded-3xl p-4 mt-2'>
-                        {/*DUMMY DEVICE LIST*/}
-                        <View className='flex-row justify-between border-b border-gray-300 py-2'>
-                            <View>
-                                <Text className='text-text' style={typography.bodyStrong}>
-                                    Waschmaschine </Text>
-                                <Text className='text-textSecondary' style={typography.secondary}>Start 13:37, spart X.xX€</Text>
-                            </View>
-                            <View>
-                                <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
-                            </View>
-                        </View>
-                        <View className='flex-row justify-between border-b border-gray-300 py-2'>
-                            <View>
-                                <Text className='text-text' style={typography.bodyStrong}>
-                                    Geschirrspüler </Text>
-                                <Text className='text-textSecondary' style={typography.secondary}>Start 13:37, spart X.xX€</Text>
-                            </View>
-                            <View>
-                                <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
+                                    <Text className="text-text text-3xl font-extrabold">{'>'}</Text>
+                                </Pressable>
+                            )}
+                        />
+                        {/* die 2x zeigen sich nur wenn bereits ein Gerät hinzugefügt ist */}
+                        <BrownAppButton
+                            className='p-2 mb-2 ' title='+ neues Gerät hinzufügen (-> Geräte)'
+                            onPress={() => navigation.navigate('DeviceForm')}
+                        />
+                        {/* Platzhalter Taste um nur Geräte entfernen zu können */}
+                        <BrownAppButton
+                            className='p-2 mb-2 ' title='Geräte entfernen'
+                            onPress={() => handleDeleteAll()}
+                        />
+                        <View className=' bg-dangerBackground rounded-3xl p-8 mt-2'>
+                            <View className='flex-row justify-between py-2'>
+                                <View className='flex-1 mr-2'>
+                                    <Text className='text-text font-bold'>Alle drei um 12:00?
+                                        <Text className='text-text font-normal'> Dann laufen bis zu 6,0 kW gleichzeitig.</Text> </Text>
+                                </View>
+                                <BrownAppButton className="p-4 w-full " title='Plan erstellen' onPress={() => alert(`WIR MACHEN DEN PLANN ${navigation.navigate('Plan')}`)} />
                             </View>
                         </View>
-                        <View className='flex-row justify-between py-2'>
-                            <View>
-                                <Text className='text-text' style={typography.bodyStrong}>
-                                    Warmwasser-Boiler</Text>
-                                <Text className='text-textSecondary' style={typography.secondary}>Start 13:37, spart X.xX€</Text>
-                            </View>
-                            <View>
-                                <Text className='text-text text-3xl font-extrabold'> {">"} </Text>
-                            </View>
-                        </View>
-                        <BrownAppButton className='p-4 ' title="nulify deviceArray" onPress={() => { setDevices([]) }} />
-                    </View>
-                </>
+                    </>
                 )}
-
-                <View className=' bg-dangerBackground rounded-3xl p-8 mt-2'>
-                    <View className='flex-row justify-between py-2'>
-                        <View className='flex-1 mr-2'>
-                            <Text className='text-text font-bold'>Alle drei um 12:00?
-                                <Text className='text-text font-normal'> Dann laufen bis zu 6,0 kW gleichzeitig.</Text> </Text>
-                        </View>
-                        <BrownAppButton className="p-4 w-full " title='Plan erstellen' onPress={() => alert(`WIR MACHEN DEN PLANN ${navigation.navigate('Plan')}`)} />
-                    </View>
-
-                </View>
-
             </ScrollView >
-
         </SafeAreaView >
     );
 }

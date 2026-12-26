@@ -46,6 +46,7 @@ export default function Devices() {
       <Text className="text-text" style={typography.h1}>
         Deine Geräte
       </Text>
+      {/*replaced with BrownAppButton, no function changes */}
       <BrownAppButton
         className='my-4 items-center self-center px-6 py-3 '
         title="+ Gerät hinzufügen"
@@ -65,6 +66,7 @@ export default function Devices() {
           <Text className="text-text" style={typography.body}>
             Deine Geräte konnten nicht geladen werden.
           </Text>
+          {/*replaced with BrownAppButton, no function changes */}
           <BrownAppButton
             className='px-6 py-3 '
             onPress={loadDevices}

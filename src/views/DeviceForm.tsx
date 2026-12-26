@@ -118,7 +118,7 @@ export default function DeviceForm({ navigation }: Props) {
         className='py-4 '
         title='Gerät speichern'
         onPress={handleSave}
-
+        disabled={isSaving}
       />
       {/*<Pressable
         className="items-center rounded-full bg-primary py-4 active:bg-primaryPressed"

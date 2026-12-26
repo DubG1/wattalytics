@@ -13,6 +13,7 @@ type BrownAppButtonProps = {
     onPress: () => void;    //obligatory -> will always be a PRESSABLE button
     className?: string;     //optional -> CAN have additional tailwind styles
     textClass?: string;     //optional -> CAN have additional tailwind styles
+    disabled?: boolean;     //optional -> verhindert doppeltes speichern 
 }
 
 export function BrownAppButton({ title, onPress, className, textClass = "" }: BrownAppButtonProps) {
@@ -21,6 +22,7 @@ export function BrownAppButton({ title, onPress, className, textClass = "" }: Br
             <Pressable
                 onPress={onPress}
                 className={`rounded-full items-center bg-primary active:bg-primaryPressed ${className}`}>
+
                 <Text
                     style={typography.button}
                     className={`text-onPrimary ${textClass}`}> {title} </Text>

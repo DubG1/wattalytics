@@ -1,13 +1,14 @@
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { typography } from '@/lib/theme';
+import { colors, typography } from '@/lib/theme';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/navigation/types';
 import { useEffect, useState } from 'react';
 import { deviceSchema } from '@/models/device';
 import * as Crypto from 'expo-crypto';
 import { toNumber, toText } from '@/lib/numbers';
-import { createDevice, getDevice, updateDevice } from '@/services/deviceStorage';
+import { createDevice, getDevice, updateDevice, deleteDevice } from '@/services/deviceStorage';
 import FormInput from '@/components/FormInput';
+import { Ionicons } from '@expo/vector-icons';
 
 // Typ der Props, die der Stack diesem Screen gibt. React Navigation in App.tsx ruft die Komponente auf und übergibt ihr 2 Props: navigation (Seite wechseln) und route (Parameter)
 // RootStackParamList: die Liste aller Screens im Stack mit ihren Parametern.
@@ -73,6 +74,29 @@ export default function DeviceForm({ navigation, route }: Props) {
     }
   }
 
+  // Löscht das Gerät und geht zurück zur Liste
+  async function handleDelete(id: string) {
+    try {
+      await deleteDevice(id);
+      navigation.goBack();
+    } catch (error) {
+      console.error('Gerät löschen:', error);
+      Alert.alert('Fehler', 'Konnte nicht löschen. Bitte nochmal versuchen.');
+    }
+  }
+
+  // Fragt zuerst nach, gelöscht wird erst beim Tippen auf „Löschen“
+  function confirmDelete(id: string) {
+    Alert.alert(
+      `${form.name || 'Gerät'} löschen?`,
+      'Das Gerät verschwindet aus deiner Liste und aus künftigen Plänen. Das kann man nicht rückgängig machen.',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Löschen', style: 'destructive', onPress: () => handleDelete(id) },
+      ]
+    );
+  }
+
   // Beim Bearbeiten: gespeichertes Gerät laden und das Formular damit füllen
   useEffect(() => {
     if (!deviceId) return; // neues Gerät: nichts laden
@@ -88,7 +112,7 @@ export default function DeviceForm({ navigation, route }: Props) {
         });
       } catch (error) {
         console.error('Gerät laden:', error);
-        Alert.alert('Fehler', 'Das Gerät konnte nicht geladen werden');
+        Alert.alert('Fehler', 'Das Gerät konnte nicht geladen werden.');
         navigation.goBack();
       }
     }
@@ -101,9 +125,16 @@ export default function DeviceForm({ navigation, route }: Props) {
       keyboardShouldPersistTaps="handled" // Knopf reagiert auch bei offener Tastatur sofort
       automaticallyAdjustKeyboardInsets // iPhone: Tastatur verdeckt kein Feld
     >
-      <Text className="text-text" style={typography.h1}>
-        {deviceId ? 'Gerät bearbeiten' : 'Gerät hinzufügen'}
-      </Text>
+      <View className="gap-1">
+        <Text className="text-text" style={typography.h1}>
+          {deviceId ? 'Gerät bearbeiten' : 'Gerät hinzufügen'}
+        </Text>
+        {deviceId && (
+          <Text className="text-textSecondary" style={typography.secondaryLarge}>
+            Ändere die Werte oder lösche das Gerät.
+          </Text>
+        )}
+      </View>
       {/* Jedes Feld zeigt seinen Wert aus form und meldet neuen Text an changeField */}
       <View className="gap-3 rounded-3xl bg-surface p-4">
         <FormInput
@@ -148,6 +179,18 @@ export default function DeviceForm({ navigation, route }: Props) {
           {deviceId ? 'Änderungen speichern' : 'Gerät speichern'}
         </Text>
       </Pressable>
+      {/* Nur beim Bearbeiten: Ein neues Gerät kann man noch nicht löschen */}
+      {deviceId && (
+        <Pressable
+          className="flex-row items-center justify-center gap-1 rounded-full border-2 border-priceHigh bg-surface py-4 active:opacity-60"
+          disabled={isSaving}
+          onPress={() => confirmDelete(deviceId)}>
+          <Ionicons name="trash-outline" size={18} color={colors.priceHigh} />
+          <Text className="text-priceHigh" style={typography.button}>
+            Gerät löschen
+          </Text>
+        </Pressable>
+      )}
     </ScrollView>
   );
 }

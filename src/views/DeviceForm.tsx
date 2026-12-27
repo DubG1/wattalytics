@@ -9,6 +9,7 @@ import { toNumber, toText } from '@/lib/numbers';
 import { createDevice, getDevice, updateDevice, deleteDevice } from '@/services/deviceStorage';
 import FormInput from '@/components/FormInput';
 import { Ionicons } from '@expo/vector-icons';
+import { DEVICE_TEMPLATES } from '@/data/deviceTemplates';
 
 // Typ der Props, die der Stack diesem Screen gibt. React Navigation in App.tsx ruft die Komponente auf und übergibt ihr 2 Props: navigation (Seite wechseln) und route (Parameter)
 // RootStackParamList: die Liste aller Screens im Stack mit ihren Parametern.
@@ -21,16 +22,31 @@ const EMPTY_FORM = { name: '', energyKwH: '', durationHours: '', peakKW: '' };
 type FormField = keyof typeof EMPTY_FORM; // nur die Feldnamen: 'name' | 'energyKwH' | 'durationHours' | 'peakKW'
 type FormErrors = Partial<Record<FormField, string>>; // Record: ein Text pro Feldname, Partial: jeder darf fehlen
 
+// Auswahl oben im Formular: sieben Vorlagen und „Eigenes Gerät“ mit leeren Feldern
+const OWN_DEVICE = 'Eigenes Gerät';
+const CHOICES = [
+  ...DEVICE_TEMPLATES.map((template) => ({ label: template.name, values: template })), // map macht aus jeder Vorlage ein Objekt mit label "Text auf dem Knopf" und values "Werte für die Felder".
+  { label: OWN_DEVICE, values: EMPTY_FORM },
+];
+
 // Formular zum Anlegen und Bearbeiten von Geräten (WAT-19)
 export default function DeviceForm({ navigation, route }: Props) {
   const [form, setForm] = useState(EMPTY_FORM); // was gerade in den Feldern steht
   const [errors, setErrors] = useState<FormErrors>({}); // Meldung pro Feld, {} = keine Fehler
   const [isSaving, setIsSaving] = useState(false); // sperrt den Knopf beim Speichern
   const deviceId = route.params?.deviceId; // undefined = neues Gerät
+  const [selected, setSelected] = useState(OWN_DEVICE); // Name der gewählten Vorlage
 
   // Ändert nur ein Feld: ...old kopiert alle Felder, [field] überschreibt eines davon. [field] bedeutet: Der Feldname kommt aus der Variable, z.B. name
   function changeField(field: FormField, text: string) {
     setForm((old) => ({ ...old, [field]: text }));
+  }
+
+  // Füllt alle vier Felder mit den Werten der Vorlage, gespeichert wird dabei noch nichts
+  function pickTemplate(label: string, values: typeof EMPTY_FORM) {
+    setSelected(label);
+    setForm(values);
+    setErrors({}); // alte Meldungen passen nicht mehr
   }
 
   // Läuft beim Tippen auf „Gerät speichern“: prüfen, speichern, zurück zur Liste
@@ -129,12 +145,30 @@ export default function DeviceForm({ navigation, route }: Props) {
         <Text className="text-text" style={typography.h1}>
           {deviceId ? 'Gerät bearbeiten' : 'Gerät hinzufügen'}
         </Text>
-        {deviceId && (
-          <Text className="text-textSecondary" style={typography.secondaryLarge}>
-            Ändere die Werte oder lösche das Gerät.
-          </Text>
-        )}
+        <Text className="text-textSecondary" style={typography.secondaryLarge}>
+          {deviceId
+            ? 'Ändere die Werte oder lösche das Gerät.'
+            : 'Wähle eine Vorlage. Die Werte kannst du anpassen.'}
+        </Text>
       </View>
+
+      {/* Vorlagen nur bei einem neuen Gerät, die gewählte ist braun */}
+      {!deviceId && (
+        <View className="flex-row flex-wrap gap-2">
+          {CHOICES.map(({ label, values }) => (
+            <Pressable
+              key={label}
+              onPress={() => pickTemplate(label, values)}
+              className={`rounded-full border px-4 py-3 ${selected === label ? 'border-primary bg-primary' : 'border-inputBorder bg-surface'}`}>
+              <Text
+                className={selected === label ? 'text-onPrimary' : 'text-text'}
+                style={typography.button}>
+                {label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {/* Jedes Feld zeigt seinen Wert aus form und meldet neuen Text an changeField */}
       <View className="gap-3 rounded-3xl bg-surface p-4">
         <FormInput
@@ -170,6 +204,12 @@ export default function DeviceForm({ navigation, route }: Props) {
           error={errors.peakKW}
           numeric
         />
+        {/* Nur bei einer Vorlage gibt es einen Vorschlag */}
+        {selected !== OWN_DEVICE && (
+          <Text className="text-textSecondary" style={typography.secondary}>
+            Weißt du den Wert nicht? Dann lass den Vorschlag stehen.
+          </Text>
+        )}
       </View>
       <Pressable
         className="items-center rounded-full bg-primary py-4 active:bg-primaryPressed"

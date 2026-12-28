@@ -8,6 +8,7 @@ import * as Crypto from 'expo-crypto';
 import { toNumber, toText } from '@/lib/numbers';
 import { createDevice, getDevice, updateDevice, deleteDevice } from '@/services/deviceStorage';
 import FormInput from '@/components/FormInput';
+import { BrownAppButton } from '@/components/AppButtons';
 import { Ionicons } from '@expo/vector-icons';
 import { DEVICE_TEMPLATES } from '@/data/deviceTemplates';
 
@@ -211,7 +212,13 @@ export default function DeviceForm({ navigation, route }: Props) {
           </Text>
         )}
       </View>
-      <Pressable
+      <BrownAppButton
+        className="py-4"
+        title="Gerät speichern"
+        onPress={handleSave}
+        disabled={isSaving}
+      />
+      {/*<Pressable
         className="items-center rounded-full bg-primary py-4 active:bg-primaryPressed"
         disabled={isSaving}
         onPress={handleSave}>

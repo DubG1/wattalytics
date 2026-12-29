@@ -1,18 +1,32 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { StyleSheet, View, Pressable, Text, Image, ScrollView, FlatList } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { View, Pressable, Text, Image, ScrollView, FlatList } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 //standard 
 import { BrownAppButton } from '@/components/AppButtons'
+//test
 
 import { typography } from '@/lib/theme';
-import { colors } from '@/lib/colors'
 import { Device } from '@/models/device'
 import { getDevices, deleteDevice } from '@/services/deviceStorage';
-import { toText } from '@/lib/numbers';
+import { fetchAwattarPrices, calculateEndPrice, getPriceLevel } from '@/services/awattarAPI';
 
 export default function Today() {
+
+    async function handleTestApi() {
+        try {
+            const prices = await fetchAwattarPrices();
+            const first = prices[1];
+            const endPrice = calculateEndPrice(first.marketprice);
+            console.log('Number of hours:', prices.length);
+            console.log('First hour:', new Date(first.start_timestamp).toLocaleString('de-DE'));
+            console.log('End price:', endPrice, 'ct/kWh | Ниво:', getPriceLevel(endPrice));
+        } catch (error) {
+            console.error('ERROR:', error);
+        }
+    }
+
 
     const [devices, setDevices] = useState<Device[]>([])
 
@@ -176,6 +190,7 @@ export default function Today() {
                     <View className='mt-3'>
                         <Text className='text-textSecondary' style={typography.secondaryLarge}> Der Preis für morgen kommt ab 14 Uhr. </Text>
                     </View>
+                    <BrownAppButton className="p-2 my-2" title="Test aWATTar API" onPress={handleTestApi} />
                 </View>
 
                 {/**Interaktion zwischen den Tabs Today and Devices
@@ -239,6 +254,7 @@ export default function Today() {
                                 <BrownAppButton className="p-4 w-full " title='Plan erstellen' onPress={() => alert(`WIR MACHEN DEN PLANN ${navigation.navigate('Plan')}`)} />
                             </View>
                         </View>
+
                     </>
                 )}
             </ScrollView >

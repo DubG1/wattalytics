@@ -214,7 +214,7 @@ export default function DeviceForm({ navigation, route }: Props) {
       </View>
       <BrownAppButton
         className="py-4"
-        title="Gerät speichern"
+        title={deviceId ? 'Änderungen speichern' : 'Gerät speichern'}
         onPress={handleSave}
         disabled={isSaving}
       />
@@ -225,7 +225,7 @@ export default function DeviceForm({ navigation, route }: Props) {
         <Text className="text-onPrimary" style={typography.button}>
           {deviceId ? 'Änderungen speichern' : 'Gerät speichern'}
         </Text>
-      </Pressable>
+      </Pressable>*/}
       {/* Nur beim Bearbeiten: Ein neues Gerät kann man noch nicht löschen */}
       {deviceId && (
         <Pressable

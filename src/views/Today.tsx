@@ -3,18 +3,30 @@ import { useFocusEffect } from '@react-navigation/native';
 import { View, Pressable, Text, Image, ScrollView, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-//standard 
-import { BrownAppButton } from '@/components/AppButtons'
-//test
 
-import { typography } from '@/lib/theme';
+//standard brown button template 
+import { BrownAppButton } from '@/components/AppButtons'
+
+//services:
+//awattarAPI + caching 
+import { getPricesWithCache, PriceLoadResult } from '@/services/priceCacheService';
+import { fetchAwattarPrices, calculateEndPrice, getPriceLevel, AwattarEntry } from '@/services/awattarAPI';
+
+//devices + functionality
 import { Device } from '@/models/device'
 import { getDevices, deleteDevice } from '@/services/deviceStorage';
-import { fetchAwattarPrices, calculateEndPrice, getPriceLevel } from '@/services/awattarAPI';
+
+import { typography } from '@/lib/theme';
+
 
 export default function Today() {
 
-    async function handleTestApi() {
+    const [isCheapest, setIsCheapest] = useState(true);
+    const testPrices = ["high", "high", "mid", "low", "low", "low", "mid", "mid", "high", "low", "low", "mid", "mid", "mid"];
+    const [selectPrice, setSelectPrice] = useState<string | null>(null);
+    const [devices, setDevices] = useState<Device[]>([]);
+
+    {/*async function handleTestApi() {
         try {
             const prices = await fetchAwattarPrices();
             const first = prices[1];
@@ -25,10 +37,54 @@ export default function Today() {
         } catch (error) {
             console.error('ERROR:', error);
         }
+    }*/}
+
+
+    //state, that caches the loaded hours - default state -> emtpy array
+    const [priceEntries, setPriceEntries] = useState<AwattarEntry[]>([]);
+    //boolean state - default state -> true, as we load up as we start the app
+    const [isLoadingPrices, setIsLoadingPrices] = useState(true);
+    //error state -> used when no connection to internet or no old cached data
+    const [priceError, setPriceError] = useState<string | null>(null);
+    //a state that saves the source of the data -> "cache", "network" or "offline-fallback"
+    const [priceSource, setPriceSource] = useState<PriceLoadResult["source"] | null>(null);
+    //state that saves the unix timestamp of last refresh
+    const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(null);
+
+
+    /**
+     * Lädt die stündlichen Strompreise über den Cache-Service und aktualisiert
+     * die zugehörigen UI-Zustände (Preisdaten, Datenquelle, Abrufzeitpunkt, Lade- und Fehlerstatus).
+     *
+     * @param forceRefresh - Bei `true` wird der lokale Cache übersprungen und ein frischer
+     *                       API-Abruf erzwungen (z. B. über den „Aktualisieren“-Button).
+     */
+    async function loadPrices(forceRefresh = false) {
+        setIsLoadingPrices(true);
+        setPriceError(null);
+
+        try {
+            const result = await getPricesWithCache(forceRefresh);
+            setPriceEntries(result.entries);
+            setPriceSource(result.source);
+            setLastFetchedAt(result.fetchedAt);
+
+        } catch (error) {
+            console.error("Preise laden: ", error);
+            setPriceError(error instanceof Error ? error.message : "Fehler beim Laden der Strompreise.");
+        }
+        finally {
+            setIsLoadingPrices(false);
+        }
     }
+    const lastUpdatedText = lastFetchedAt !== null
+        ? new Date(lastFetchedAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })
+        : "";
 
-
-    const [devices, setDevices] = useState<Device[]>([])
+    useEffect(() => {
+        loadPrices(false)
+    }
+        , []);
 
     /** 
      *  Lädt alle Geräte und setzt den Status.
@@ -97,9 +153,6 @@ export default function Today() {
         greeting = "GUTEN ABEND";
     }
 
-    const [isCheapest, setIsCheapest] = useState(true);
-    const testPrices = ["high", "high", "mid", "low", "low", "low", "mid", "mid", "high", "low", "low", "mid", "mid", "mid"];
-    const [selectPrice, setSelectPrice] = useState<string | null>(null);
 
 
     return (
@@ -187,10 +240,25 @@ export default function Today() {
 
                         </View>
                     )}
-                    <View className='mt-3'>
-                        <Text className='text-textSecondary' style={typography.secondaryLarge}> Der Preis für morgen kommt ab 14 Uhr. </Text>
+
+                    <Text className='text-textSecondary' style={typography.secondaryLarge}> Der Preis für morgen kommt ab 14 Uhr. </Text>
+                    <View className="mt-3 gap-2">
+                        {isLoadingPrices &&
+                            <Text className='text-textSecondary' style={typography.secondaryLarge}>Lade Strompreise...
+                            </Text>}
+                        {priceError &&
+                            <Text className='text-dangerText' style={typography.secondaryLarge}>{priceError}
+                            </Text>}
+
+                        {!isLoadingPrices && !priceError &&
+                            (<Text className='text-textSecondary' style={typography.secondaryLarge}>{priceSource === "offline-fallback"
+                                ? `Offline – Stand: ${lastUpdatedText} (${priceEntries.length} Std.)`
+                                : `Aktualisiert (${priceSource}): ${lastUpdatedText} (${priceEntries.length} Std.)`}
+                            </Text>)}
+                        <BrownAppButton className='py-3' title='Aktualisieren'
+                            onPress={() => loadPrices(true)}
+                            disabled={isLoadingPrices} />
                     </View>
-                    <BrownAppButton className="p-2 my-2" title="Test aWATTar API" onPress={handleTestApi} />
                 </View>
 
                 {/**Interaktion zwischen den Tabs Today and Devices

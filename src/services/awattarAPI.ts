@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-
-
 /**
  * Zod-Schema für einen einzelnen Stunden-Datensatz der aWATTar-API.
  * Validiert Start-/Endzeitpunkt (Unix-Timestamp in ms) sowie den Börsenpreis (in €/MWh).
@@ -32,12 +30,12 @@ export type AwattarEntry = z.infer<typeof awattarEntrySchema>;
  *         (wird vom Cache-Service für den Offline-Fallback abgefangen).
  */
 export async function fetchAwattarPrices(): Promise<AwattarEntry[]> {
-    //time range: from 00:00 today to 48h in the future in milliseconds
+    //Time Range: Von 00:00 Uhr Heute bis zum 48Std in der Zukunft in milliseconds
     const start = new Date();
     start.setHours(0, 0, 0, 0);
     const startMS = start.getTime();
     const endMS = startMS + 48 * 60 * 60 * 1000;
-    //the api url mit start und ende 
+    //API-URL mit Start und Ende 
     const url = `https://api.awattar.at/v1/marketdata?start=${startMS}&end=${endMS}`;
 
     //http request, default 'GET', no method options

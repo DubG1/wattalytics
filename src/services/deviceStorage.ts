@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { deviceSchema, type Device } from '@/models/device';
 
-const DEVICE_PREFIX = '@wattalytics/device/';
+//habe die DEVICE_PREFIX-Konstante in ./src/services/storageKeys.ts eingebündelt
+import { STORAGE_KEYS } from './storageKeys';
+//const DEVICE_PREFIX = '@wattalytics/device/';
 
 export class DeviceNotFoundError extends Error {
   constructor(public readonly id: string) {
@@ -11,7 +13,7 @@ export class DeviceNotFoundError extends Error {
 }
 
 function deviceKey(id: string): string {
-  return DEVICE_PREFIX + deviceSchema.shape.id.parse(id);
+  return STORAGE_KEYS.DEVICE_PREFIX + deviceSchema.shape.id.parse(id);
 }
 
 function parseDevice(key: string, value: string): Device {
@@ -29,7 +31,7 @@ export async function getDevice(id: string): Promise<Device | null> {
 }
 
 export async function getDevices(): Promise<Device[]> {
-  const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(DEVICE_PREFIX));
+  const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(STORAGE_KEYS.DEVICE_PREFIX));
   const entries = await AsyncStorage.multiGet(keys);
   return entries.map(([key, value]) => {
     if (!value) {

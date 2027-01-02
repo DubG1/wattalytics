@@ -359,16 +359,17 @@ export default function Today() {
                         transparent={true}
                         animationType="fade"
                         statusBarTranslucent={true}
+                        //navigationBarTranslucent={true}
                         onRequestClose={() => setShowPriceInfo(false)}
                     >
                         <View className="flex-1 justify-center items-center px-5">
-                            {/* Затъмнен фон: натискане извън прозорчето го затваря */}
+                            {/* click outside of the box will close it*/}
                             <Pressable
                                 className="absolute inset-0 bg-black/50"
                                 onPress={() => setShowPriceInfo(false)}
                             />
 
-                            {/* Самото изскачащо прозорче */}
+                            {/* the pop-up modal */}
                             <View className="w-full bg-surface rounded-3xl p-5 gap-1.5">
                                 <Text className="text-text mb-1" style={typography.bodyStrong}>
                                     So wird der Endpreis geschätzt
@@ -399,7 +400,7 @@ export default function Today() {
                                 </Text>
 
                                 <Text className="text-textSecondary mt-1 mb-3" style={typography.small}>
-                                    Hinweis: Schätzwert für Österreich. Exakte Netzentgelte hängen von deinem Netzbetreiber ab.
+                                    Hinweis: Schätzwert für Österreich. Exakte Netzentgelte hängen vom Netzbetreiber ab.
                                 </Text>
 
                                 <BrownAppButton

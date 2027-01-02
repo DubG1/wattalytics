@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, Pressable, Text, ScrollView, FlatList } from 'react-native';
+import { View, Pressable, Text, ScrollView, FlatList, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
@@ -21,9 +21,11 @@ export default function Today() {
 
     const [isCheapest, setIsCheapest] = useState(true);
 
+
+    const [devices, setDevices] = useState<Device[]>([]);
+
     //stores the price for the whole hour
     const [selectedEntry, setSelectedEntry] = useState<AwattarEntry | null>(null);
-    const [devices, setDevices] = useState<Device[]>([]);
     //state, that caches the loaded hours - default state -> emtpy array
     const [priceEntries, setPriceEntries] = useState<AwattarEntry[]>([]);
     //boolean state - default state -> true, as we load up as we start the app
@@ -34,6 +36,8 @@ export default function Today() {
     const [priceSource, setPriceSource] = useState<PriceLoadResult["source"] | null>(null);
     //state that saves the unix timestamp of last refresh
     const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(null);
+    //state that shows the info window
+    const [showPriceInfo, setShowPriceInfo] = useState(false);
 
 
     /**
@@ -76,6 +80,7 @@ export default function Today() {
     );
     const currentEntry = priceEntries.find((entry) => nowMS >= entry.start_timestamp && nowMS < entry.end_timestamp);
     const currentPriceCt = currentEntry ? calculateEndPrice(currentEntry.marketprice) : null;
+    const currentSpotCt = currentEntry ? currentEntry.marketprice / 10 : null;
     const currentLevel = currentPriceCt !== null ? getPriceLevel(currentPriceCt) : null;
     const levelLabels = {
         low: "günstig",
@@ -201,7 +206,7 @@ export default function Today() {
     const [now, setNow] = useState(new Date());
     useEffect(() => {
         //set to 60000ms to save battery and remove "second: "numeric"" below
-        let timer = setInterval(() => { setNow(new Date()); }, 60000);
+        let timer = setInterval(() => { setNow(new Date()); }, 1000);
         return () => {
             clearInterval(timer);
         };
@@ -213,7 +218,7 @@ export default function Today() {
         //only hour + minute will also show date and then the hour + min seperated by , 
         hour: "numeric",
         minute: "numeric",
-        //second: "numeric"
+        second: "numeric"
     });
     let timeOfDay = now.getHours();
     let greeting = '';
@@ -304,14 +309,107 @@ export default function Today() {
                             <Text className='text-text' style={typography.button}> Am grünsten</Text>
                         </Pressable>
                     </View>
-                    <View className='mt-4'>
+                    <View className="mt-4 flex-row items-center justify-between">
                         <Text className='text-text' style={typography.button}>
                             <Text className='text-text' style={typography.number}>
-                                {currentPriceCt?.toFixed(1).replace(".", ",") ?? "--"}{" "}</Text>
+                                {currentPriceCt?.toFixed(1).replace(".", ",") ?? "--"}{" "}
+                            </Text>
                             ct/kWh jetzt{currentLevelLabel ? `, ${currentLevelLabel}` : ""}
+                            <Pressable
+                                className="w-7 h-7 rounded-full bg-background border border-border items-center justify-center"
+                                onPress={() => setShowPriceInfo((prev) => !prev)}>
+                                <Text className="text-text font-bold"
+                                    style={typography.small}>{showPriceInfo ? "✕" : "i"}</Text>
+                            </Pressable>
                         </Text>
                     </View>
+                    {/*                   ===============REPLACED WITH MODAL=====================
+                     {showPriceInfo && (<View className="bg-background rounded-2xl p-3 mt-2 mb-2 gap-1">
+                        <Text className="text-text" style={typography.bodyStrong}>So wird der Endpreis geschätzt:</Text>
+                        <Text className="text-textSecondary" style={typography.small}>
+                            • Börsenpreis (aWATTar):{" "}
+                            {currentSpotCt !== null
+                                ? `${currentSpotCt.toFixed(1).replace(".", ",")} ct/kWh`
+                                : "--"}
+                        </Text>
+                        <Text className="text-textSecondary" style={typography.small}>
+                            • Anbieter-Aufschlag (Standard): +1,5 ct/kWh
+                        </Text>
+                        <Text className="text-textSecondary" style={typography.small}>
+                            • Netzentgelt (AT-Schätzung): +6,0 ct/kWh
+                        </Text>
+                        <Text className="text-textSecondary" style={typography.small}>
+                            • Steuern & Abgaben: +3,0 ct/kWh
+                        </Text>
+                        <Text className="text-textSecondary" style={typography.small}>
+                            • Umsatzsteuer: +20 %
+                        </Text>
+                        <Text className="text-textSecondary" style={typography.small}>
+                            <Text className="text-text mt-1" style={typography.small}>
+                                (Börse + 1,5 + 6,0 + 3,0) × 1,20 ≈ {currentPriceCt?.toFixed(1).replace(".", ",") ?? "--"} ct/kWh
+                            </Text>
+                        </Text>
+                        <Text className="text-textSecondary mt-1" style={typography.small}>
+                            Hinweis: Schätzwert für Österreich. Exakte Netzentgelte hängen von deinem Netzbetreiber ab.
+                        </Text>
+                    </View>)}*/}
 
+                    <Modal
+                        visible={showPriceInfo}
+                        transparent={true}
+                        animationType="fade"
+                        statusBarTranslucent={true}
+                        onRequestClose={() => setShowPriceInfo(false)}
+                    >
+                        <View className="flex-1 justify-center items-center px-5">
+                            {/* Затъмнен фон: натискане извън прозорчето го затваря */}
+                            <Pressable
+                                className="absolute inset-0 bg-black/50"
+                                onPress={() => setShowPriceInfo(false)}
+                            />
+
+                            {/* Самото изскачащо прозорче */}
+                            <View className="w-full bg-surface rounded-3xl p-5 gap-1.5">
+                                <Text className="text-text mb-1" style={typography.bodyStrong}>
+                                    So wird der Endpreis geschätzt
+                                </Text>
+
+                                <Text className="text-textSecondary" style={typography.small}>
+                                    • Börsenpreis (aWATTar):{" "}
+                                    {currentSpotCt !== null
+                                        ? `${currentSpotCt.toFixed(1).replace(".", ",")} ct/kWh`
+                                        : "--"}
+                                </Text>
+                                <Text className="text-textSecondary" style={typography.small}>
+                                    • Anbieter-Aufschlag (Standard): +1,5 ct/kWh
+                                </Text>
+                                <Text className="text-textSecondary" style={typography.small}>
+                                    • Netzentgelt (AT-Schätzung): +6,0 ct/kWh
+                                </Text>
+                                <Text className="text-textSecondary" style={typography.small}>
+                                    • Steuern & Abgaben: +3,0 ct/kWh
+                                </Text>
+                                <Text className="text-textSecondary" style={typography.small}>
+                                    • Umsatzsteuer: +20 %
+                                </Text>
+
+                                <Text className="text-text mt-2" style={typography.small}>
+                                    (Börse + 1,5 + 6,0 + 3,0) × 1,20 ≈{" "}
+                                    {currentPriceCt?.toFixed(1).replace(".", ",") ?? "--"} ct/kWh
+                                </Text>
+
+                                <Text className="text-textSecondary mt-1 mb-3" style={typography.small}>
+                                    Hinweis: Schätzwert für Österreich. Exakte Netzentgelte hängen von deinem Netzbetreiber ab.
+                                </Text>
+
+                                <BrownAppButton
+                                    className="py-3"
+                                    title="Verstanden"
+                                    onPress={() => setShowPriceInfo(false)}
+                                />
+                            </View>
+                        </View>
+                    </Modal>
                     <View>
                         <Text className='text-textSecondary' style={typography.secondary}>
                             {cheapestWindow

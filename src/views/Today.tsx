@@ -61,34 +61,39 @@ export default function Today() {
             timeZone: "Europe/Vienna",
         }
     );
-    /**priceEntries hat 48 std (24 für heute und 24 für morgen)
-    *.filter() formatiert jeden eintrag in das angegebene Format 
-    *und lässt alle entry.start_timestamps, die mit dem heutigen datum übereinstimmen, in todayEntries bestehen
-    */
+    // Filtert aus allen geladenen Einträgen nur die Stunden von heute (AT-Zeit)
     const todayEntries = priceEntries.filter((entry) => {
         const entryDateString = new Date(entry.start_timestamp).toLocaleDateString("de-DE", {
             timeZone: "Europe/Vienna",
         });
         return entryDateString === todayDateString;
     });
-    //besagt, ob die morgigen Preise bereits online sind 
+    // Endzeitpunkt der letzten Stunde von heute (Fallback: Infinity, falls noch leer)
     const lastTodayEnd = todayEntries.length > 0
         ? todayEntries[todayEntries.length - 1].end_timestamp
         : Infinity;
+    // Prüft, ob bereits mindestens ein Stundenpreis für morgen vorliegt
     const hasTomorrowPrices = priceEntries.some(
         (entry) => entry.start_timestamp >= lastTodayEnd
     );
+    // Sucht den Stundeneintrag, in dem die aktuelle Uhrzeit liegt
     const currentEntry = priceEntries.find((entry) => nowMS >= entry.start_timestamp && nowMS < entry.end_timestamp);
+    // Berechneter Brutto-Endpreis (ct/kWh) für die aktuelle Stunde
     const currentPriceCt = currentEntry ? calculateEndPrice(currentEntry.marketprice) : null;
+    // Reiner Netto-Börsenpreis (ct/kWh) der aktuellen Stunde für die Preis-Info
     const currentSpotCt = currentEntry ? currentEntry.marketprice / 10 : null;
+    // Ampel-Preisstufe ("low" | "mid" | "high") der aktuellen Stunde
     const currentLevel = currentPriceCt !== null ? getPriceLevel(currentPriceCt) : null;
+    // Zuordnung der Preisstufen zu deutschen UI-Texten
     const levelLabels = {
         low: "günstig",
         mid: "mittel",
         high: "teuer"
     };
     const currentLevelLabel = currentLevel ? levelLabels[currentLevel] : "";
+    // Berechneter Brutto-Endpreis (ct/kWh) der im Balken angetippten Stunde
     const selectedPriceCt = selectedEntry ? calculateEndPrice(selectedEntry.marketprice) : null;
+    // Ampel-Preisstufe ("low" | "mid" | "high") der angetippten Stunde
     const selectedLevel = selectedPriceCt !== null ? getPriceLevel(selectedPriceCt) : null;
 
     //takes only remaining hours into account
@@ -368,7 +373,6 @@ export default function Today() {
                                 className="absolute inset-0 bg-black/50"
                                 onPress={() => setShowPriceInfo(false)}
                             />
-
                             {/* the pop-up modal */}
                             <View className="w-full bg-surface rounded-3xl p-5 gap-1.5">
                                 <Text className="text-text mb-1" style={typography.bodyStrong}>
@@ -512,14 +516,7 @@ export default function Today() {
                         <BrownAppButton
                             className='p-2 mb-2 mt-3' title='+ neues Gerät hinzufügen'
                             onPress={() => navigation.navigate('DeviceForm')}
-
                         />
-                        {/* Platzhalter Taste um nur Geräte entfernen zu können */}
-                        {/*<BrownAppButton
-                            className='p-2 mb-2 ' title='Geräte entfernen'
-                            onPress={() => handleDeleteAll()}
-                            disabled={false}
-                        />*/}
                         <View className=' bg-dangerBackground rounded-3xl p-8 mt-2'>
                             <View className='flex-row justify-between py-2'>
                                 <View className='flex-1 mr-2'>
@@ -529,7 +526,6 @@ export default function Today() {
                                 <BrownAppButton className="p-4 w-full " title='Plan erstellen' onPress={() => alert(`BALD MACHEN WIR DES AUCH NOCH ${navigation.navigate('Plan')}`)} />
                             </View>
                         </View>
-
                     </>
                 )}
             </ScrollView >
